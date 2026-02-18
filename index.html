@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Inventario</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .container{
+        background: white;
+        padding: 25px;
+        width: 800px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1{
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    input{
+        padding: 8px;
+        margin: 5px;
+        width: 22%;
+    }
+
+    button{
+        padding: 8px 12px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .agregar{
+        background: #28a745;
+        color: white;
+    }
+
+    .editar{
+        background: #ffc107;
+    }
+
+    .eliminar{
+        background: #dc3545;
+        color: white;
+    }
+
+    table{
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    th, td{
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+        text-align: center;
+    }
+
+    th{
+        background: #764ba2;
+        color: white;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Sistema de Inventario</h1>
+
+    <input type="text" id="nombre" placeholder="Nombre del producto">
+    <input type="number" id="precio" placeholder="Precio">
+    <input type="number" id="cantidad" placeholder="Cantidad">
+    <button class="agregar" onclick="agregarProducto()">Agregar</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tablaProductos"></tbody>
+    </table>
+</div>
+
+<script>
+let productos = JSON.parse(localStorage.getItem("inventario")) || [];
+let editIndex = null;
+
+function guardarLocalStorage(){
+    localStorage.setItem("inventario", JSON.stringify(productos));
+}
+
+function mostrarProductos(){
+    const tabla = document.getElementById("tablaProductos");
+    tabla.innerHTML = "";
+
+    productos.forEach((producto, index) => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${producto.nombre}</td>
+                <td>$${producto.precio}</td>
+                <td>${producto.cantidad}</td>
+                <td>
+                    <button class="editar" onclick="editarProducto(${index})">Editar</button>
+                    <button class="eliminar" onclick="eliminarProducto(${index})">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function agregarProducto(){
+    const nombre = document.getElementById("nombre").value;
+    const precio = document.getElementById("precio").value;
+    const cantidad = document.getElementById("cantidad").value;
+
+    if(nombre === "" || precio === "" || cantidad === ""){
+        alert("Todos los campos son obligatorios");
+        return;
+    }
+
+    if(editIndex === null){
+        productos.push({ nombre, precio, cantidad });
+    }else{
+        productos[editIndex] = { nombre, precio, cantidad };
+        editIndex = null;
+    }
+
+    guardarLocalStorage();
+    mostrarProductos();
+    limpiarCampos();
+}
+
+function editarProducto(index){
+    const producto = productos[index];
+
+    document.getElementById("nombre").value = producto.nombre;
+    document.getElementById("precio").value = producto.precio;
+    document.getElementById("cantidad").value = producto.cantidad;
+
+    editIndex = index;
+}
+
+function eliminarProducto(index){
+    if(confirm("¿Seguro que deseas eliminar este producto?")){
+        productos.splice(index, 1);
+        guardarLocalStorage();
+        mostrarProductos();
+    }
+}
+
+function limpiarCampos(){
+    document.getElementById("nombre").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("cantidad").value = "";
+}
+
+mostrarProductos();
+</script>
+
+</body>
+</html>
